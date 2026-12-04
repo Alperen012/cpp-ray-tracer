@@ -1,5 +1,7 @@
 # Recursive Ray Tracer (C++17)
 
+**English** | [Türkçe](README.tr.md)
+
 [![build](https://github.com/Alperen012/cpp-ray-tracer/actions/workflows/build.yml/badge.svg)](https://github.com/Alperen012/cpp-ray-tracer/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
