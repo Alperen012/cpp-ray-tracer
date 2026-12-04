@@ -1,0 +1,20 @@
+# Build output
+raytracer
+raytracer.exe
+*.exe
+*.o
+*.obj
+build/
+
+# Caches
+.ruff_cache/
+__pycache__/
+
+# Large generated scenes (regenerate with tools/*.py, see README)
+scenes/chess.xml
+scenes/instanced_20m.xml
+
+# Third-party Blender asset with unknown license
+scenes/apples.xml
+scenes/apples.png
+scenes/apple_paint.png
