@@ -1,6 +1,11 @@
-# Computer Graphics – Programming Assignment 1: Recursive Ray Tracer
+# Recursive Ray Tracer (C++17)
+
+[![build](https://github.com/Alperen012/cpp-ray-tracer/actions/workflows/build.yml/badge.svg)](https://github.com/Alperen012/cpp-ray-tracer/actions/workflows/build.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 An efficient, multithreaded, recursive C++17 Ray Tracer supporting pure triangle meshes, mesh instancing with arbitrary transformations, a flattened Bounding Volume Hierarchy (BVH), Blinn-Phong shading with point and triangular directional lights, recursive mirror reflections, and bilinear UV texture mapping.
+
+![Chess endgame, 214k triangles](scenes/chess.png)
 
 ---
 
