@@ -1,4 +1,4 @@
-"""Generate the three controlled benchmark scenes for the CSE 461 ray tracer.
+"""Generate the three controlled benchmark scenes for the ray tracer.
 
 All three share camera, lights, materials, resolution and depth; only the tessellation
 of the base mesh changes. The base mesh is a "twisted star gem": a sphere whose radius

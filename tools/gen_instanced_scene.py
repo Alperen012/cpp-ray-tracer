@@ -1,4 +1,4 @@
-"""Generate a ~20M-triangle instanced seashell scene for the CSE 461 ray tracer.
+"""Generate a ~20M-triangle instanced seashell scene for the ray tracer.
 
 One base mesh (a ribbed spiral turret shell, ~1M triangles) is written once; the
 <mesh> itself plus 19 transformed <instance>s reference it, so the renderer

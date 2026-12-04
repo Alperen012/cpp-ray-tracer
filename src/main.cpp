@@ -66,7 +66,7 @@ int main(int argc, char* argv[]) {
     double loadMs = std::chrono::duration<double, std::milli>(tLoadEnd - tLoadStart).count();
 
     std::cout << "========================================================\n";
-    std::cout << "CSE 461 Recursive Ray Tracer\n";
+    std::cout << "Recursive Ray Tracer\n";
     std::cout << "--------------------------------------------------------\n";
     std::cout << "Scene File              : " << scenePath << "\n";
     std::cout << "Output Image            : " << outputPath << " ("

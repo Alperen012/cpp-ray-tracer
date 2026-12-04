@@ -1,4 +1,4 @@
-"""Generate a chess endgame scene for the CSE 461 ray tracer.
+"""Generate a chess endgame scene for the ray tracer.
 
 Each piece type (pawn, rook, bishop, king) is a surface of revolution: a 2D profile
 curve (r, y) swept around the y axis, with analytic normals taken from the profile.

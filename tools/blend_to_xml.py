@@ -1,4 +1,4 @@
-"""Export the open Blender scene to the CSE 461 ray tracer XML format.
+"""Export the open Blender scene to the ray tracer XML format.
 
 Run inside Blender (scripts in the .blend stay disabled):
   blender -b scene.blend --disable-autoexec -P tools/blend_to_xml.py -- out.xml
