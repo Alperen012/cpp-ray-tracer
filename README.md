@@ -1,4 +1,4 @@
-# CSE 461 Computer Graphics – Programming Assignment 1: Recursive Ray Tracer
+# Computer Graphics – Programming Assignment 1: Recursive Ray Tracer
 
 An efficient, multithreaded, recursive C++17 Ray Tracer supporting pure triangle meshes, mesh instancing with arbitrary transformations, a flattened Bounding Volume Hierarchy (BVH), Blinn-Phong shading with point and triangular directional lights, recursive mirror reflections, and bilinear UV texture mapping.
 
