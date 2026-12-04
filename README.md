@@ -48,23 +48,27 @@ cmake --build .
 All vector, matrix, ray-triangle intersection, and BVH acceleration routines are implemented from scratch without any external math or graphics libraries:
 
 - **`src/math/Vec3.h` & `src/math/Mat4.h`:**
-  - 2D/3D vector arithmetic, dot/cross products, component-wise reflectance products, and mirror reflection $\mathbf{r} = \mathbf{d} - 2(\mathbf{d}\cdot\mathbf{n})\mathbf{n}$.
-  - Row-major $4\times 4$ matrix with translation $\mathbf{T}$, scaling $\mathbf{S}$, Rodrigues' rotation $\mathbf{R}(\theta, r_x, r_y, r_z)$, transpose, and double-precision Gauss-Jordan matrix inversion with partial pivoting ($\mathbf{M}^{-1}$).
+  - 2D/3D vector arithmetic, dot/cross products, component-wise reflectance products, and mirror reflection $`\mathbf{r} = \mathbf{d} - 2(\mathbf{d}\cdot\mathbf{n})\mathbf{n}`$.
+  - Row-major $`4\times 4`$ matrix with translation $`\mathbf{T}`$, scaling $`\mathbf{S}`$, Rodrigues' rotation $`\mathbf{R}(\theta, r_x, r_y, r_z)`$, transpose, and double-precision Gauss-Jordan matrix inversion with partial pivoting ($`\mathbf{M}^{-1}`$).
 - **`src/geometry/Triangle.h`:**
-  - **Möller-Trumbore** ray-triangle intersection algorithm with barycentric interpolation $(1-u-v, u, v)$ of vertex normals and $(u,v)$ texture coordinates.
-  - The intersection solve runs in `double`. In `float`, the rounding error of $u, v$ grows with $|\mathbf{o} - \mathbf{v}_0| / |\text{edge}|$ (~$10^3$ for small triangles seen from a few units away), so a ray through an edge shared by two triangles could miss both and show up as a single dark pixel on a closed, finely tessellated mesh. A barycentric tolerance was rejected: it makes triangles overlap, so at sharp edges the result depends on which triangle is tested first and BVH and brute-force images differ.
+  - **Möller-Trumbore** ray-triangle intersection algorithm with barycentric interpolation $`(1-u-v, u, v)`$ of vertex normals and $`(u,v)`$ texture coordinates.
+  - The intersection solve runs in `double`. In `float`, the rounding error of $`u, v`$ grows with $`|\mathbf{o} - \mathbf{v}_0| / |\text{edge}|`$ (~$`10^3`$ for small triangles seen from a few units away), so a ray through an edge shared by two triangles could miss both and show up as a single dark pixel on a closed, finely tessellated mesh. A barycentric tolerance was rejected: it makes triangles overlap, so at sharp edges the result depends on which triangle is tested first and BVH and brute-force images differ.
 - **`src/geometry/Mesh.h` (Instancing & Ray Transformation):**
-  - Transformations in `<transformations>` are multiplied left-to-right ($\mathbf{M} = \mathbf{T}_1 \cdot \mathbf{R}_1 \cdot \mathbf{S}_1$) so they act right-to-left on points.
+  - Transformations in `<transformations>` are multiplied left-to-right ($`\mathbf{M} = \mathbf{T}_1 \cdot \mathbf{R}_1 \cdot \mathbf{S}_1`$) so they act right-to-left on points.
   - Instead of duplicating vertex buffers, world rays are transformed into the base mesh's local coordinate system:
-    $$\mathbf{o}_{local} = \mathbf{M}^{-1} \begin{bmatrix} \mathbf{o}_{world} \\ 1 \end{bmatrix}, \quad \mathbf{d}_{local} = \mathbf{M}^{-1} \begin{bmatrix} \mathbf{d}_{world} \\ 0 \end{bmatrix}$$
-    where $\mathbf{d}_{local}$ is intentionally **not normalized** so the intersection parameter $t$ remains invariant between local and world space.
+    ```math
+    \mathbf{o}_{local} = \mathbf{M}^{-1} \begin{bmatrix} \mathbf{o}_{world} \\ 1 \end{bmatrix}, \quad \mathbf{d}_{local} = \mathbf{M}^{-1} \begin{bmatrix} \mathbf{d}_{world} \\ 0 \end{bmatrix}
+    ```
+    where $`\mathbf{d}_{local}`$ is intentionally **not normalized** so the intersection parameter $`t`$ remains invariant between local and world space.
   - World-space hit point and normal are computed via:
-    $$\mathbf{p}_{world} = \mathbf{o}_{world} + t\mathbf{d}_{world}, \quad \mathbf{n}_{world} = \text{normalize}\big((\mathbf{M}^{-1})^T \mathbf{n}_{local}\big)$$
+    ```math
+    \mathbf{p}_{world} = \mathbf{o}_{world} + t\mathbf{d}_{world}, \quad \mathbf{n}_{world} = \text{normalize}\big((\mathbf{M}^{-1})^T \mathbf{n}_{local}\big)
+    ```
 - **Two-Sided Normal Orientation (`src/renderer/Renderer.cpp`):**
-  - If a ray strikes the back face of a triangle ($\mathbf{n} \cdot \mathbf{v} < 0$), the surface normal is flipped ($\mathbf{n} \leftarrow -\mathbf{n}$) so shading and shadow/reflection ray origin offsets ($\mathbf{o}' = \mathbf{p} + \epsilon \mathbf{n}$) always point toward the incident hemisphere.
+  - If a ray strikes the back face of a triangle ($`\mathbf{n} \cdot \mathbf{v} < 0`$), the surface normal is flipped ($`\mathbf{n} \leftarrow -\mathbf{n}`$) so shading and shadow/reflection ray origin offsets ($`\mathbf{o}' = \mathbf{p} + \epsilon \mathbf{n}`$) always point toward the incident hemisphere.
 - **Triangular Directional Lights (`src/renderer/Renderer.cpp`):**
-  - Emission direction $\mathbf{d}_{light} = \text{normalize}\big((\mathbf{v}_1-\mathbf{v}_2)\times(\mathbf{v}_1-\mathbf{v}_3)\big)$, so the vertex order decides which way the light shines. Shading uses $\mathbf{L} = -\mathbf{d}_{light}$ with no distance attenuation.
-  - As the specification states, the light arrives at **all** surface points along $\mathbf{d}_{light}$: the triangle's vertices only define the direction, not a lit region. A point is in shadow if the shadow ray $\mathbf{p} + t\mathbf{L}$ ($t \in (0, \infty)$) hits any geometry.
+  - Emission direction $`\mathbf{d}_{light} = \text{normalize}\big((\mathbf{v}_1-\mathbf{v}_2)\times(\mathbf{v}_1-\mathbf{v}_3)\big)`$, so the vertex order decides which way the light shines. Shading uses $`\mathbf{L} = -\mathbf{d}_{light}`$ with no distance attenuation.
+  - As the specification states, the light arrives at **all** surface points along $`\mathbf{d}_{light}`$: the triangle's vertices only define the direction, not a lit region. A point is in shadow if the shadow ray $`\mathbf{p} + t\mathbf{L}`$ ($`t \in (0, \infty)`$) hits any geometry.
 - **Scene format extension (`src/scene/Scene.cpp`):** a `<mesh>` may optionally carry its own `<transformations>` (same syntax as `<instance>`). Specification scenes never use it, so they are unaffected.
 
 ---
@@ -76,11 +80,11 @@ All vector, matrix, ray-triangle intersection, and BVH acceleration routines are
 2. **Contiguous Array Representation:** Nodes (`BVHNode`) are stored in a flat `std::vector<BVHNode>` for cache locality.
 3. **Top-Down Recursive Partitioning:**
    - For a range of triangles `[start, end)`, the enclosing Axis-Aligned Bounding Box (`bbox`) and centroid bounding box (`centroidBox`) are computed.
-   - If the triangle count is $\le 4$ (or tree depth reaches `MAX_TREE_DEPTH = 48`), a leaf node is created.
-   - Otherwise, the longest axis ($x, y$, or $z$) of `centroidBox` is chosen. Triangles are partitioned around the spatial midpoint (`std::partition`); if all centroids fall on one side, it falls back to a median split (`std::nth_element`).
+   - If the triangle count is $`\le 4`$ (or tree depth reaches `MAX_TREE_DEPTH = 48`), a leaf node is created.
+   - Otherwise, the longest axis ($`x, y`$, or $`z`$) of `centroidBox` is chosen. Triangles are partitioned around the spatial midpoint (`std::partition`); if all centroids fall on one side, it falls back to a median split (`std::nth_element`).
 
 ### Traversal (`BVH::intersect`)
-1. **NaN-Safe Kay-Kajiya Slab Method (`AABB::intersect`):** Precomputes $\mathbf{d}_{inv}$ using `AABB::safeInvDirection` (clamping near-zero direction components to $\pm 10^{-20}$ to prevent IEEE-754 `0 * inf = NaN` on grazing axis-aligned rays) and computes $[t_{enter}, t_{exit}]$ across the three slabs.
+1. **NaN-Safe Kay-Kajiya Slab Method (`AABB::intersect`):** Precomputes $`\mathbf{d}_{inv}`$ using `AABB::safeInvDirection` (clamping near-zero direction components to $`\pm 10^{-20}`$ to prevent IEEE-754 `0 * inf = NaN` on grazing axis-aligned rays) and computes $`[t_{enter}, t_{exit}]`$ across the three slabs.
 2. **Iterative Stack Traversal with Front-to-Back Ordering:**
    - Uses a bounds-checked fixed-size stack (`int stack[128]`) to avoid recursion overhead.
    - When an internal node's both children are intersected by the ray, their entry distances `tNearLeft` and `tNearRight` are compared. The **farther** child is pushed onto the stack first so that the **nearer** child is popped and tested first.
@@ -91,7 +95,7 @@ All vector, matrix, ray-triangle intersection, and BVH acceleration routines are
 ## 4. Running Time Measurements & Performance Comparisons
 
 ### Controlled Benchmark Across Varying Triangle Counts
-To isolate the impact of **BVH Acceleration** and **Multithreading**, all three benchmark scenes use the **exact same camera, lights, materials, resolution (`800×600`), and maximum reflection depth (`depth = 4`)**, varying only the tessellation density of the base mesh, a twisted five-lobed "star gem" ($\rho = R\,(1 + 0.25\sin\phi\cos 5(\theta + 1.2\cos\phi))$ on a sphere, generated by `python tools/gen_bench_scenes.py`). All BVH timings below are the **median of 3 consecutive runs** on the same release binary (16-core machine); scene load is the median over all 6 BVH runs; brute-force cells are single runs (each takes seconds to minutes). The brute-force (`--no-bvh`) images are byte-identical to the BVH images:
+To isolate the impact of **BVH Acceleration** and **Multithreading**, all three benchmark scenes use the **exact same camera, lights, materials, resolution (`800×600`), and maximum reflection depth (`depth = 4`)**, varying only the tessellation density of the base mesh, a twisted five-lobed "star gem" ($`\rho = R\,(1 + 0.25\sin\phi\cos 5(\theta + 1.2\cos\phi))`$ on a sphere, generated by `python tools/gen_bench_scenes.py`). All BVH timings below are the **median of 3 consecutive runs** on the same release binary (16-core machine); scene load is the median over all 6 BVH runs; brute-force cells are single runs (each takes seconds to minutes). The brute-force (`--no-bvh`) images are byte-identical to the BVH images:
 
 - **`scenes/bench_1k.xml`**: 402 unique triangles / **1,202 instanced triangles**
 - **`scenes/bench_10k.xml`**: 3,602 unique triangles / **10,802 instanced triangles**
@@ -106,9 +110,9 @@ To isolate the impact of **BVH Acceleration** and **Multithreading**, all three 
 All cells are directly measured.
 
 **Key Observations:**
-1. **BVH Scaling vs. Linear $O(N)$ Scaling of Brute-Force:** Increasing the instanced triangle count by **$32\times$** (from 1,202 to 38,402 triangles) increases 16-thread Brute-Force time by **$40.2\times$** (`2.23 s` $\rightarrow$ `89.58 s`), i.e. roughly linearly, whereas 16-thread BVH render time increases by only **$1.42\times$** (`39.2 ms` $\rightarrow$ `55.6 ms`), consistent with logarithmic BVH traversal cost (per-pixel shading and shadow rays dominate the remaining time).
-2. **Pure BVH Speedup (at fixed thread count):** On `bench_10k.xml`, BVH accelerates single-threaded rendering by **$348.8\times$** (`163,641 ms` $\rightarrow$ `469.1 ms`) and 16-threaded rendering by **$440.8\times$** (`24,803.6 ms` $\rightarrow$ `56.3 ms`). On `benchmark_scene.xml` (38,402 triangles), BVH achieves **$1,095.4\times$** single-threaded (`508,766 ms` $\rightarrow$ `464.4 ms`) and **$1,610.1\times$** 16-threaded (`89,582 ms` $\rightarrow$ `55.6 ms`).
-3. **Pure Multithreading Speedup (at fixed BVH setting):** Scaling from 1 thread to 16 threads with BVH enabled yields a **$8.34\times$ to $11.11\times$** speedup via dynamic atomic scanline scheduling (`std::atomic<int>`). Brute-force scales less well (**$5.68\times$ to $7.06\times$**).
+1. **BVH Scaling vs. Linear $`O(N)`$ Scaling of Brute-Force:** Increasing the instanced triangle count by **$`32\times`$** (from 1,202 to 38,402 triangles) increases 16-thread Brute-Force time by **$`40.2\times`$** (`2.23 s` $`\rightarrow`$ `89.58 s`), i.e. roughly linearly, whereas 16-thread BVH render time increases by only **$`1.42\times`$** (`39.2 ms` $`\rightarrow`$ `55.6 ms`), consistent with logarithmic BVH traversal cost (per-pixel shading and shadow rays dominate the remaining time).
+2. **Pure BVH Speedup (at fixed thread count):** On `bench_10k.xml`, BVH accelerates single-threaded rendering by **$`348.8\times`$** (`163,641 ms` $`\rightarrow`$ `469.1 ms`) and 16-threaded rendering by **$`440.8\times`$** (`24,803.6 ms` $`\rightarrow`$ `56.3 ms`). On `benchmark_scene.xml` (38,402 triangles), BVH achieves **$`1,095.4\times`$** single-threaded (`508,766 ms` $`\rightarrow`$ `464.4 ms`) and **$`1,610.1\times`$** 16-threaded (`89,582 ms` $`\rightarrow`$ `55.6 ms`).
+3. **Pure Multithreading Speedup (at fixed BVH setting):** Scaling from 1 thread to 16 threads with BVH enabled yields a **$`8.34\times`$ to $`11.11\times`$** speedup via dynamic atomic scanline scheduling (`std::atomic<int>`). Brute-force scales less well (**$`5.68\times`$ to $`7.06\times`$**).
 
 ### Large Scenes: 20-Million-Triangle Seashell Instancing Stress Test and Chess Endgame
 Generated by `python tools/gen_instanced_scene.py scenes/instanced_20m.xml` (~93 MB XML, ~10 s). One base mesh, a ribbed spiral seashell (a circle swept along a logarithmic helico-spiral, every length growing by the same factor per turn) with **1,000,000 triangles**, is stored once; the `<mesh>` itself plus **19 `<instance>`s** (each with its own translation, arbitrary-axis rotation and non-uniform scaling) reference it, giving **20,000,002 rendered triangles** (incl. a 2-triangle floor) while only **one 1M-triangle BVH** is built and kept in memory.
@@ -124,7 +128,7 @@ Scene load is dominated by XML parsing (the 20M scene's file is 93 MB), not by B
 
 ### Specification Example Scene (`scenes/example_scene.xml`)
 - **Resolution:** `800×800`, **Max Depth:** `6`, **Triangles:** 12 unique / 24 instanced
-- The XML is the specification's Section 4 example verbatim (including the small light triangle at $y = 5$, which only defines the direction $\mathbf{d}_{light} = (0,-1,0)$).
+- The XML is the specification's Section 4 example verbatim (including the small light triangle at $`y = 5`$, which only defines the direction $`\mathbf{d}_{light} = (0,-1,0)`$).
 - **Scene Load + BVH Build (Median):** `1.1 ms` | **Render Time (Median of 3):** `39.6 ms` (1 thread), `5.8 ms` (16 threads)
 
 ---
