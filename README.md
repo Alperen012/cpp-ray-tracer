@@ -56,14 +56,14 @@ All vector, matrix, ray-triangle intersection, and BVH acceleration routines are
 - **`src/geometry/Mesh.h` (Instancing & Ray Transformation):**
   - Transformations in `<transformations>` are multiplied left-to-right ($`\mathbf{M} = \mathbf{T}_1 \cdot \mathbf{R}_1 \cdot \mathbf{S}_1`$) so they act right-to-left on points.
   - Instead of duplicating vertex buffers, world rays are transformed into the base mesh's local coordinate system:
-    ```math
-    \mathbf{o}_{local} = \mathbf{M}^{-1} \begin{bmatrix} \mathbf{o}_{world} \\ 1 \end{bmatrix}, \quad \mathbf{d}_{local} = \mathbf{M}^{-1} \begin{bmatrix} \mathbf{d}_{world} \\ 0 \end{bmatrix}
-    ```
+
+    $`\mathbf{o}_{local} = \mathbf{M}^{-1} \begin{bmatrix} \mathbf{o}_{world} \\ 1 \end{bmatrix}, \quad \mathbf{d}_{local} = \mathbf{M}^{-1} \begin{bmatrix} \mathbf{d}_{world} \\ 0 \end{bmatrix}`$
+
     where $`\mathbf{d}_{local}`$ is intentionally **not normalized** so the intersection parameter $`t`$ remains invariant between local and world space.
   - World-space hit point and normal are computed via:
-    ```math
-    \mathbf{p}_{world} = \mathbf{o}_{world} + t\mathbf{d}_{world}, \quad \mathbf{n}_{world} = \text{normalize}\big((\mathbf{M}^{-1})^T \mathbf{n}_{local}\big)
-    ```
+
+    $`\mathbf{p}_{world} = \mathbf{o}_{world} + t\mathbf{d}_{world}, \quad \mathbf{n}_{world} = \text{normalize}\big((\mathbf{M}^{-1})^T \mathbf{n}_{local}\big)`$
+
 - **Two-Sided Normal Orientation (`src/renderer/Renderer.cpp`):**
   - If a ray strikes the back face of a triangle ($`\mathbf{n} \cdot \mathbf{v} < 0`$), the surface normal is flipped ($`\mathbf{n} \leftarrow -\mathbf{n}`$) so shading and shadow/reflection ray origin offsets ($`\mathbf{o}' = \mathbf{p} + \epsilon \mathbf{n}`$) always point toward the incident hemisphere.
 - **Triangular Directional Lights (`src/renderer/Renderer.cpp`):**

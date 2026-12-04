@@ -56,14 +56,14 @@ Tüm vektör, matris, ışın-üçgen kesişimi ve BVH hızlandırma rutinleri, 
 - **`src/geometry/Mesh.h` (Örnekleme ve Işın Dönüşümü):**
   - `<transformations>` içindeki dönüşümler soldan sağa çarpılır ($`\mathbf{M} = \mathbf{T}_1 \cdot \mathbf{R}_1 \cdot \mathbf{S}_1`$), böylece noktalara sağdan sola uygulanır.
   - Köşe tamponlarını kopyalamak yerine dünya ışınları temel ağın yerel koordinat sistemine dönüştürülür:
-    ```math
-    \mathbf{o}_{local} = \mathbf{M}^{-1} \begin{bmatrix} \mathbf{o}_{world} \\ 1 \end{bmatrix}, \quad \mathbf{d}_{local} = \mathbf{M}^{-1} \begin{bmatrix} \mathbf{d}_{world} \\ 0 \end{bmatrix}
-    ```
+
+    $`\mathbf{o}_{local} = \mathbf{M}^{-1} \begin{bmatrix} \mathbf{o}_{world} \\ 1 \end{bmatrix}, \quad \mathbf{d}_{local} = \mathbf{M}^{-1} \begin{bmatrix} \mathbf{d}_{world} \\ 0 \end{bmatrix}`$
+
     Burada $`\mathbf{d}_{local}`$ bilerek **normalize edilmez**; böylece kesişim parametresi $`t`$ yerel ve dünya uzayında aynı kalır.
   - Dünya uzayındaki kesişim noktası ve normal şöyle hesaplanır:
-    ```math
-    \mathbf{p}_{world} = \mathbf{o}_{world} + t\mathbf{d}_{world}, \quad \mathbf{n}_{world} = \text{normalize}\big((\mathbf{M}^{-1})^T \mathbf{n}_{local}\big)
-    ```
+
+    $`\mathbf{p}_{world} = \mathbf{o}_{world} + t\mathbf{d}_{world}, \quad \mathbf{n}_{world} = \text{normalize}\big((\mathbf{M}^{-1})^T \mathbf{n}_{local}\big)`$
+
 - **Çift Taraflı Normal Yönlendirme (`src/renderer/Renderer.cpp`):**
   - Işın bir üçgenin arka yüzüne çarparsa ($`\mathbf{n} \cdot \mathbf{v} < 0`$) yüzey normali ters çevrilir ($`\mathbf{n} \leftarrow -\mathbf{n}`$). Böylece gölgelendirme ve gölge/yansıma ışını başlangıç kaydırmaları ($`\mathbf{o}' = \mathbf{p} + \epsilon \mathbf{n}`$) her zaman gelen ışının yarıküresine bakar.
 - **Üçgen Yönlü Işıklar (`src/renderer/Renderer.cpp`):**
